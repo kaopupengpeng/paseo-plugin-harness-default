@@ -1,0 +1,26 @@
+{
+  "name": "paseo-harness-default",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "paseo-plugin.json",
+    "OVERVIEW.md",
+    "index.server.ts",
+    "index.client.ts",
+    "server/",
+    "shared/"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@getpaseo/client": "0.21.4",
+    "@getpaseo/plugin": "0.21.4",
+    "@getpaseo/protocol": "0.21.4",
+    "@types/node": "^20.19.0",
+    "typescript": "^5.9.3",
+    "zod": "4.6.7"
+  }
+}

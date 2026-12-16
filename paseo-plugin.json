@@ -1,0 +1,14 @@
+{
+  "id": "paseo-harness-default",
+  "name": "Harness Default Model",
+  "description": "Makes Paseo default each provider to the model its own harness config names: Claude settings.json, Codex config.toml, OpenCode config.",
+  "requirements": {
+    "paseo": ">=0.21.4"
+  },
+  "translations": {
+    "zh-CN": {
+      "name": "Harness 默认模型",
+      "description": "让 Paseo 的默认模型跟随各 harness 自己的配置：Claude settings.json、Codex config.toml、OpenCode 配置。"
+    }
+  }
+}
