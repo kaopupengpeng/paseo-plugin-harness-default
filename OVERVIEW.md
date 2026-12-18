@@ -23,3 +23,5 @@ keeps them.
 
 It syncs when the app loads the plugin, when an agent is created or takes a turn, and when one of
 those config files changes; enabling the plugin or restarting the daemon does not sync by itself.
+Before reading the DSH model lists it asks Paseo to refresh the `dsh-pi` and `dsh-tui` catalogs,
+so a profile whose model ids changed (for example through magpie) is read fresh in the same sync.

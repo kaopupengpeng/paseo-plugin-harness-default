@@ -289,6 +289,22 @@ export const PROVIDERS: readonly ProviderSpec[] = [
   { provider: "dsh-tui", resolve: resolveDshTui },
 ];
 
+/** DSH providers whose model list comes from a mutable profile rather than a fixed catalog. */
+export const DSH_PROVIDERS = ["dsh-pi", "dsh-tui"] as const;
+
+/**
+ * Refresh Paseo's DSH provider catalogs before reading them. DSH profiles name their
+ * models, and a gateway like magpie can rewrite them without the `dsh` binary changing,
+ * so a cached catalog could list model ids that DSH no longer accepts.
+ */
+export async function refreshDshCatalogs(deps: SyncDeps): Promise<void> {
+  try {
+    await deps.paseo.providers.refresh({ providers: [...DSH_PROVIDERS] });
+  } catch (error) {
+    deps.log(`could not refresh DSH model lists: ${message(error)}`);
+  }
+}
+
 /** The files whose contents decide the harness defaults. */
 export function watchedPaths(env: NodeJS.ProcessEnv): string[] {
   return [
@@ -325,6 +341,7 @@ function isAbsent(text: string): boolean {
 
 export async function syncHarnessDefaults(deps: SyncDeps): Promise<ProviderOutcome[]> {
   const { paseo } = deps;
+  await refreshDshCatalogs(deps);
   const state: ShownState = (await deps.shown?.load()) ?? {};
   let stateChanged = false;
   // Each provider is patched as soon as it is read, so one slow provider does not hold back

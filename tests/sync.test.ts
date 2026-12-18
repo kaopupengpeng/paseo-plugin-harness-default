@@ -253,6 +253,7 @@ function fakePaseo(input: FakePaseoInput = {}) {
       },
     },
     providers: {
+      refresh: async () => ({ acknowledged: true, requestId: "r" }),
       listModels: async (provider: string) => {
         const models = input.models?.[provider];
         if (models instanceof Error) {
@@ -356,6 +357,41 @@ test("syncHarnessDefaults writes nothing once the plugin is stopping", async () 
   const outcomes = await syncHarnessDefaults(syncDeps(paseo, { shouldApply: () => false }));
   assert.deepEqual(patches, []);
   assert.equal(outcomes.length, 5);
+});
+
+test("syncHarnessDefaults refreshes the DSH model lists before reading them", async () => {
+  const { paseo } = fakePaseo({ models: SYNC_MODELS });
+  const events: Array<[string, unknown]> = [];
+  const refresh = paseo.providers.refresh.bind(paseo.providers);
+  paseo.providers.refresh = (async (options) => {
+    events.push(["refresh", options?.providers]);
+    return refresh(options);
+  }) as typeof paseo.providers.refresh;
+  const listModels = paseo.providers.listModels.bind(paseo.providers);
+  paseo.providers.listModels = (async (provider: string) => {
+    if (provider === "dsh-pi" || provider === "dsh-tui") {
+      events.push(["list", provider]);
+    }
+    return listModels(provider);
+  }) as typeof paseo.providers.listModels;
+  await syncHarnessDefaults(syncDeps(paseo));
+  assert.deepEqual(events[0], ["refresh", ["dsh-pi", "dsh-tui"]]);
+  assert.deepEqual(
+    events.filter(([kind]) => kind === "list").map(([, provider]) => provider).sort(),
+    ["dsh-pi", "dsh-tui"],
+  );
+});
+
+test("syncHarnessDefaults keeps syncing when refreshing the DSH catalogs fails", async () => {
+  const { paseo, patches } = fakePaseo({ models: SYNC_MODELS });
+  paseo.providers.refresh = (async () => {
+    throw new Error("refresh unavailable");
+  }) as typeof paseo.providers.refresh;
+  const logs: string[] = [];
+  const outcomes = await syncHarnessDefaults(syncDeps(paseo, { log: (line) => logs.push(line) }));
+  assert.equal(outcomes.find((outcome) => outcome.provider === "claude")?.outcome, "pinned");
+  assert.equal(patches.length, 3);
+  assert.match(logs.join("\n"), /could not refresh DSH model lists: refresh unavailable/);
 });
 
 test("syncHarnessDefaults pins both DSH providers from their DSH profile defaults", async () => {
