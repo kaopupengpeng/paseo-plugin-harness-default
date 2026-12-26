@@ -16,6 +16,10 @@ See [OVERVIEW.md](OVERVIEW.md) for the full behavior and sync triggers.
 ## Install
 
 ```bash
+# from npm
+paseo plugin install npm:paseo-harness-default
+
+# or from GitHub
 paseo plugin install https://github.com/kaopupengpeng/paseo-plugin-harness-default
 ```
 

@@ -1,8 +1,12 @@
 {
   "name": "paseo-harness-default",
-  "private": true,
   "version": "0.1.0",
+  "description": "Paseo plugin: makes each provider default to the model its own harness config names (Claude, Codex, OpenCode, DeepSeek Harness).",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaopupengpeng/paseo-plugin-harness-default.git"
+  },
   "files": [
     "paseo-plugin.json",
     "OVERVIEW.md",
@@ -15,6 +19,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
     "@getpaseo/client": "0.21.4",
     "@getpaseo/plugin": "0.21.4",
@@ -22,5 +29,8 @@
     "@types/node": "^20.19.0",
     "typescript": "^5.9.3",
     "zod": "4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
